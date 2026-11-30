@@ -53,24 +53,25 @@ test('talk cards use topic-specific icons and locally loaded logos', async ({ pa
 
 test('search, empty state, reset and shareable filters', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.presentation-card:visible')).toHaveCount(48);
+  await expect(page.locator('.presentation-card:visible')).toHaveCount(49);
   await page.getByLabel('Search presentations', { exact: true }).fill('quota');
   await expect(page.locator('.presentation-card:visible')).toHaveCount(1);
   await expect(page).toHaveURL(/q=quota/);
   await page.getByLabel('Search presentations', { exact: true }).fill('no-such-talk');
   await expect(page.getByRole('heading', { name: 'No presentations found' })).toBeVisible();
   await page.locator('#empty-state').getByRole('button', { name: 'Clear filters' }).click();
-  await expect(page.locator('.presentation-card:visible')).toHaveCount(48);
+  await expect(page.locator('.presentation-card:visible')).toHaveCount(49);
   await page.getByLabel('Year', { exact: true }).selectOption('2026');
-  await expect(page.locator('.presentation-card:visible')).toHaveCount(3);
+  await expect(page.locator('.presentation-card:visible')).toHaveCount(4);
   await page.reload();
-  await expect(page.locator('.presentation-card:visible')).toHaveCount(3);
+  await expect(page.locator('.presentation-card:visible')).toHaveCount(4);
 });
 
 test('topics, events and sort controls work together', async ({ page }) => {
   await page.goto('/?topic=Azure%20Arc&year=2026');
-  await expect(page.locator('.presentation-card:visible')).toHaveCount(2);
+  await expect(page.locator('.presentation-card:visible')).toHaveCount(3);
   await expect(page.locator('.presentation-card[data-id="2026-sqlazurearc"]:visible')).toHaveCount(1);
+  await expect(page.locator('.presentation-card[data-id="2026-rackedstacked"]:visible')).toHaveCount(1);
   await page.goto('/?event=Tech%20Meetup%20in%20Glasgow');
   await expect(page.locator('.presentation-card:visible')).toHaveCount(1);
   await page.goto('/');
@@ -98,7 +99,7 @@ test('keyboard access, accessible library and responsive image assets', async ({
   await page.goto('/');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
-  await expect(page.locator('.presentation-card:visible')).toHaveCount(48);
+  await expect(page.locator('.presentation-card:visible')).toHaveCount(49);
   const violations = (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations;
   expect(violations).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -117,7 +118,7 @@ test('library and direct detail links work without JavaScript', async ({ browser
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto(`${baseURL}/`);
-  await expect(page.locator('.presentation-card')).toHaveCount(48);
+  await expect(page.locator('.presentation-card')).toHaveCount(49);
   await page.getByRole('link', { name: 'Azure Quotas explained', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Azure Quotas explained', exact: true })).toBeVisible();
   await context.close();
