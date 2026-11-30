@@ -23,100 +23,162 @@ VMs on Microsoft's own second-generation Arm processor. Microsoft quotes up to 5
 
 ### 9. Confidential data disk encryption (private preview)
 
-Confidential VMs already protect memory from the host while it's in use, and can encrypt the OS disk. Confidential Data Disk Encryption covers the data disks too. An extension inside the VM encrypts temporary and attached data disks with BitLocker on Windows or LUKS2 on Linux before the data reaches the host. You bring a customer-managed key with a secure key release policy, and the key is only released after the VM passes attestation.
+Start with what you already have: every Azure managed disk is encrypted at rest by default, with 256-bit AES, at no extra cost, using Microsoft-managed keys or your own. Confidential VMs add protection for data while it's in use. They run in a hardware-based trusted execution environment, and attestation proves the VM is genuine before it gets its keys. Until now that covered memory and the OS disk.
 
-**Watch out:** it's a private preview for confidential VMs only, so ask your Microsoft account team about access.
+Confidential Data Disk Encryption extends the same model to your data disks. The VM encrypts them itself, with BitLocker on Windows or LUKS2 on Linux. The key is yours, held in Managed HSM, and Azure releases it only to a VM that passes attestation.
 
-- [Extending confidential computing protection to your data disks](https://techcommunity.microsoft.com/blog/azureconfidentialcomputingblog/extending-confidential-computing-protection-to-your-data-disks/4572620) (Azure Confidential Computing blog)
+**Watch out:** it's a private preview, switched on per subscription and region through your Microsoft account team, and it's for confidential VMs only.
+
+**Cost:** no price published yet.
+
+- [Server-side encryption of Azure managed disks](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption) (Microsoft Learn)
+- [Azure confidential computing overview](https://learn.microsoft.com/en-us/azure/confidential-computing/overview) (Microsoft Learn)
+- [Extending confidential computing protection to your data disks](https://techcommunity.microsoft.com/blog/azureconfidentialcomputingblog/extending-confidential-computing-protection-to-your-data-disks/4572620) (Azure Confidential Computing blog, sections: How CDDE works; Getting started with the private preview)
 - [What's new in Azure Confidential Computing at Ignite 2026](https://techcommunity.microsoft.com/blog/AzureConfidentialComputingBlog/what%E2%80%99s-new-in-azure-confidential-computing-%E2%80%94-ignite-2026/4573909) (section: Make confidential workloads easier to operate)
 
 ### 8. Azure Local can unplug (preview)
 
-You can now move the control plane for an Azure Local deployment without redeploying anything: the VMs, AKS clusters and storage stay where they are. In preview, you can switch an existing connected deployment to disconnected operations. VMware and Hyper-V VMs you migrate onto Azure Local keep their Arc resources, and Gen 2 VMs can get Trusted Launch.
+Azure Local is Azure's hybrid platform on your own hardware: VMs, AKS and storage in your building, managed from Azure. Running it fully disconnected, from a local control plane with no connection to Azure, has been available by application since February 2026.
 
-**Watch out:** disconnected operations is by application and has eligibility criteria. A site with no cloud link also means you own identity, updates and support locally.
+New in preview: rehoming. You can move an instance that's already connected to Azure onto that local control plane without redeploying, and your VMs keep running. If a regulation changes or the link to Azure has to go, you don't build a new instance and migrate every workload.
+
+**Watch out:** preview, by request, on Azure Local 2611 or later. Hyperconverged deployments only, one instance at a time, command line only, and it's one way. Disconnected operations has its own eligibility criteria, including an eligible agreement, a Standard or higher support plan and a dedicated management cluster.
+
+**Cost:** disconnected Azure Local is billed per physical core, on an annual term.
 
 - [What's new with Sovereign Private Cloud at Microsoft Ignite 2026](https://techcommunity.microsoft.com/blog/azurearcblog/whats-new-with-sovereign-private-cloud-at-microsoft-ignite-2026/4573886) (Azure Arc blog, section: Resilience and operational independence on Azure Local)
-- [What's new in Azure Local migration](https://learn.microsoft.com/en-us/azure/azure-local/migrate/migrate-whats-new?view=azloc-2610) (Microsoft Learn)
+- [Rehome to disconnected operations](https://learn.microsoft.com/en-us/azure/azure-local/manage/disconnected-operations-rehome-overview?view=azloc-2611) (Microsoft Learn, sections: Why rehome?; Preview scope; Billing)
 - [Disconnected operations for Azure Local](https://learn.microsoft.com/en-us/azure/azure-local/manage/disconnected-operations-overview) (Microsoft Learn, section: Eligibility criteria)
 
 ### 7. Bastion watches the tapes (preview)
 
-RDP vision and SSH vision, in public preview, review recorded Azure Bastion Premium sessions after they end. You get a summary, a risk level and the actions worth a look, each with a timestamp or the exact command. Azure Firewall Premium also gets an AI Security add-on, in preview.
+Azure Bastion is the managed jump box: RDP and SSH into your VMs without putting public IPs on them, and the Premium tier can already record sessions. New in public preview: RDP vision, SSH vision and SSH command logs. After each session ends, AI reviews it and gives you a summary, a risk level and a list of risky actions. Each action points to the moment in the recording, or the exact command that ran, so reviewers can go straight to the part that matters.
 
-**Watch out:** Premium SKU only. It reviews sessions after they finish, doesn't block anything and can miss things, so treat it as triage for your reviewers.
+**Watch out:** Premium SKU only. It reviews after the session and blocks nothing. It can miss things, you can't tune what it looks for, and native client sessions aren't analysed. UK South is one of the preview regions.
+
+**Cost:** the AI review is free during the preview. You still pay for Bastion Premium and the recording storage.
 
 - [From recordings to insights: Azure Bastion brings AI to privileged session review](https://techcommunity.microsoft.com/blog/AzureNetworkingBlog/from-recordings-to-insights-azure-bastion-brings-ai-to-privileged-session-review/4573409) (Azure Networking blog)
-- [Configure RDP and SSH vision](https://learn.microsoft.com/en-us/azure/bastion/rdp-ssh-vision) (Microsoft Learn, section: Considerations)
-- [Secure AI, secure with AI: the next chapter of Azure Firewall](https://techcommunity.microsoft.com/blog/AzureNetworkingBlog/secure-ai-secure-with-ai-introducing-the-next-chapter-of-azure-firewall-/4573399) (Azure Networking blog)
-- [Azure Firewall preview features](https://learn.microsoft.com/en-us/azure/firewall/firewall-preview) (Microsoft Learn, section: AI Security add-on (preview))
+- [Configure RDP and SSH vision](https://learn.microsoft.com/en-us/azure/bastion/rdp-ssh-vision) (Microsoft Learn, sections: Considerations; Supported regions; Pricing)
 
 ### 6. Monitor plays doctor (GA)
 
-Azure Monitor health models are generally available. A health model turns your telemetry into a live view of an application, its dependencies and what matters most to the business, so you can see whether the service is healthy and why. Monitoring Coverage shows which VMs and Kubernetes clusters aren't monitored properly, and OpenTelemetry onboarding for VMs, scale sets and AKS is also generally available.
+Most monitoring watches one resource at a time, so a CPU spike raises an alert without telling you whether anyone using the app noticed. Azure Monitor health models, now generally available, watch the application instead. You tell Azure Monitor which resources make up an app and how they depend on each other; it can pull them in from a service group or Application Insights and suggest the signals to watch. Each part gets a health state, the worst one rolls up to the app, and you can alert on the app's health instead of every resource.
 
-**Watch out:** a health model is only as good as the dependencies you describe. Start with one important application.
+Also announced: Monitoring Coverage shows which VMs and Kubernetes clusters aren't monitored properly and fixes up to 100 at a time, and OpenTelemetry onboarding for apps on VMs, scale sets and AKS is generally available.
 
-- [Microsoft Ignite 2026 Book of News](https://news.microsoft.com/events/ignite/2026/book-of-news/) (section: Azure expands agentic operations with new monitoring, AI capabilities)
-- [What's new in Azure Monitor at Ignite 2026](https://techcommunity.microsoft.com/blog/AzureObservabilityBlog/whats-new-in-azure-monitor-at-ignite-2026/4573974) (Azure Observability blog, section: Find and close monitoring gaps across the stack)
+**Watch out:** a model only knows the parts you give it. Start with one important app.
+
+**Cost:** health models are billed per health signal per month. Resource Health signals are free.
+
+- [Azure Monitor health models is generally available](https://techcommunity.microsoft.com/blog/AzureObservabilityBlog/azure-monitor-health-models-is-generally-available/4560478) (Azure Observability blog)
+- [Health models overview](https://learn.microsoft.com/en-us/azure/azure-monitor/health-models/overview) (Microsoft Learn, sections: Configure a model; Alerting)
+- [Azure Monitor pricing](https://azure.microsoft.com/en-us/pricing/details/monitor/) (section: Health Models)
+- [Monitoring Coverage](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/monitoring-coverage) (Microsoft Learn)
+- [What's new in Azure Monitor at Ignite 2026](https://techcommunity.microsoft.com/blog/AzureObservabilityBlog/whats-new-in-azure-monitor-at-ignite-2026/4573974) (Azure Observability blog)
 
 ### 5. Recover into a clean tenant (mixed)
 
-Azure Backup's answer to the ransomware question, in one place. The logically air-gapped vault keeps backups in a separate Microsoft-managed tenant, with immutability, soft delete and multi-user authorisation. New in preview: restore into a different subscription or tenant, and pick your own secondary region. Soft delete is now on by default for Backup vaults (GA), with 14 days to recover deleted backup data at no extra retention cost.
+The worst case: an attacker gets admin rights in your Azure tenant, deletes your backups, then encrypts everything else. Azure Backup already has three locks against that:
 
-**Watch out:** the new restore options are previews with a sign-up, and threat detection on recovery points needs Defender for Cloud. The quick wins: lock immutability, keep soft delete on and use multi-user authorisation.
+- **Soft delete:** a deleted backup is kept for 14 days, free, so you can bring it back.
+- **Immutability:** once you lock a vault, nobody can delete a backup early. Not even you.
+- **Multi-user authorisation:** risky changes, like cutting retention or deleting backup data, need a second person to approve.
+
+The backup copies also sit in a Microsoft-managed tenant, away from yours. Microsoft calls that combination a logically air-gapped vault.
+
+What's new: soft delete is now on by default for every vault and can't be turned off (GA). And cross-tenant restore, in preview, lets you restore into a separate, clean tenant you've set up in advance, for the day your own tenant is the compromised one. Also in preview: threat detection, which flags VM recovery points that might be infected (it needs Defender for Servers Plan 1 or 2), and region of choice for backup copies.
+
+**Watch out:** set up the clean tenant now. The link between your vault and that tenant has to exist before an incident, and restores go to a new location. A locked vault can't be unlocked, so pick your retention carefully.
+
+**Cost:** soft delete retention is free for the first 14 days.
 
 - [Azure Backup logically air-gapped vault and cyber recovery readiness](https://techcommunity.microsoft.com/blog/reliability-and-resiliency-in-azure/azure-backup-logically-air-gapped-vault-and-cyber-recovery-readiness/4573796) (Reliability and Resiliency in Azure blog)
+- [Cross-tenant restore](https://learn.microsoft.com/en-us/azure/backup/cross-tenant-restore-overview) (Microsoft Learn, sections: Supported workloads; Considerations)
+- [Secure by default with vault soft delete](https://learn.microsoft.com/en-us/azure/backup/secure-by-default) (Microsoft Learn)
+- [Azure Backup security overview](https://learn.microsoft.com/en-us/azure/backup/security-overview) (Microsoft Learn, sections: Logically air-gapped vault; Multi-user authorization)
+- [Threat detection for Azure Backup](https://learn.microsoft.com/en-us/azure/backup/threat-detection-overview) (Microsoft Learn)
 - [Beyond availability zones: building resilience across regions with Azure](https://techcommunity.microsoft.com/blog/reliability-and-resiliency-in-azure/beyond-availability-zones---building-resilience-across-regions-with-azure/4573795) (Reliability and Resiliency in Azure blog, for region of choice)
-- [What's new in Azure Backup](https://learn.microsoft.com/en-us/azure/backup/whats-new) (Microsoft Learn, section: November 2026, soft delete by default)
 
 ### 4. Prove it, don't assume it (GA)
 
-Azure Infrastructure Resiliency Manager is generally available. It looks at a whole application, shows how zone-resilient it is across 41 Azure services, recommends fixes with their cost and downtime trade-offs, and runs drills. Chaos Studio Workspaces, with reusable outage scenarios such as losing a zone, are generally available too. Zone resilience for VMs, in preview, recovers a single zonal VM into another zone in the same region.
+UK South has three availability zones: separate datacentres in one region, each with its own power, cooling and networking. UK West has none. Zones only help if your app uses them: put one VM, database or storage account in a single zone, and that zone's bad day becomes your outage.
 
-**Watch out:** zone resilience for VMs is for test VMs only. It's a manual recovery with downtime, and it isn't regional disaster recovery.
+Azure Infrastructure Resiliency Manager, now generally available, finds those weak spots. Point it at an application, even one spread across subscriptions, and it checks every part across 41 Azure services. For each gap you get the fix, the downtime it needs and the cost. Then you prove it: a drill simulates losing a zone by shutting down your resources in that zone, and measures whether the app stays healthy against a service level indicator or a health model. Chaos Studio Workspaces, for saving and rerunning scenarios, is generally available too. Also in preview: VM zone move, which moves a single zonal VM into another zone in the same region.
+
+**Watch out:** drills touch real resources, so plan them like a change. VM zone move is for test VMs only: you trigger it, the VM is down while it moves, and it isn't regional disaster recovery.
+
+**Cost:** the checks and recommendations are free. Drills and recovery plans are billed hourly for each enrolled service group from 1 December 2026, whether you run a drill or not.
 
 - [Azure Infrastructure Resiliency Manager is now generally available](https://techcommunity.microsoft.com/blog/reliability-and-resiliency-in-azure/azure-infrastructure-resiliency-manager-is-now-generally-available-with-ai-power/4573791) (Reliability and Resiliency in Azure blog)
+- [What are availability zones?](https://learn.microsoft.com/en-us/azure/reliability/availability-zones-overview) (Microsoft Learn)
+- [Zone-down drills](https://learn.microsoft.com/en-us/azure/resiliency/availability-zone-down-drills-about) (Microsoft Learn)
+- [Resiliency Manager pricing](https://learn.microsoft.com/en-us/azure/resiliency/infrastructure-resiliency-manager-pricing) (Microsoft Learn, sections: Free and paid capabilities; When a service group is billed)
 - [Zone resilience for Azure VMs](https://techcommunity.microsoft.com/blog/AzureCompute/zone-resilience-for-azure-vms/4573176) (Azure Compute blog)
-- [Zone resilience for virtual machines](https://learn.microsoft.com/en-us/azure/virtual-machines/zone-resilience) (Microsoft Learn, section: Limitations)
+- [Zone resilience for virtual machines](https://learn.microsoft.com/en-us/azure/virtual-machines/zone-resilience) (Microsoft Learn, sections: Limitations; Cost)
 - [Microsoft Ignite 2026 Book of News](https://news.microsoft.com/events/ignite/2026/book-of-news/) (section: Azure Chaos Studio Workspaces, AKS extension now generally available)
 
 ### 3. Intune or Arc for servers? (preview)
 
-Windows Server can now enrol in Microsoft Intune, as an Insider preview. Endpoint teams get configuration and compliance policies, Win32 apps and update rings with maintenance windows, and server compliance can feed Conditional Access. Microsoft's guidance: use Intune for endpoint-like servers your endpoint team owns, and Azure Arc for production and business-critical servers. They can work side by side, as long as two tools never enforce the same setting.
+Windows Server can now enrol in Microsoft Intune, in preview, so endpoint teams can manage servers from the same console as their laptops: configuration and compliance policies, Win32 apps, and update rings with maintenance windows. Server compliance can feed Conditional Access too.
 
-**Watch out:** nonproduction test servers only, on Insider build 29621 or later with Desktop Experience, so no Server Core. Configuration Manager co-management isn't included, and the quality, feature and driver update policies aren't in the preview yet.
+Microsoft's guidance on which to use:
 
-- [Manage Windows Servers alongside PCs with Microsoft Intune](https://techcommunity.microsoft.com/blog/intunecustomersuccess/manage-windows-servers-alongside-pcs-with-microsoft-intune/4572643) (Intune Customer Success blog)
-- [Get started with Windows Server management in Intune](https://learn.microsoft.com/en-us/intune/solutions/end-to-end-guides/windows-server-endpoints-get-started) (Microsoft Learn, sections: Choose a server management approach; Known issues and limitations)
+- **Intune:** endpoint-like servers with a user signing in, such as jump boxes and admin workstations.
+- **Azure Arc:** production and business-critical servers.
+
+You can run both on one server, as long as they never manage the same setting.
+
+**Watch out:** test servers only, on the Windows Server 2028 preview, build 29621 or later, so your Windows Server 2025 servers can't join yet. Desktop Experience only: no Server Core, no Configuration Manager co-management, and the quality, feature and driver update policies aren't in the preview.
+
+**Cost:** nothing extra during the preview. Future licensing isn't announced.
+
+- [Manage Windows Servers alongside PCs with Microsoft Intune](https://techcommunity.microsoft.com/blog/intunecustomersuccess/manage-windows-servers-alongside-pcs-with-microsoft-intune/4572643) (Intune Customer Success blog, section: Combine the strengths of Intune and Azure Arc)
+- [Get started with Windows Server management in Intune](https://learn.microsoft.com/en-us/intune/solutions/end-to-end-guides/windows-server-endpoints-get-started) (Microsoft Learn, sections: Prerequisites; Choose a server management approach; Known issues and limitations)
 
 ### 2. Hotpatch is now free (GA)
 
-Hotpatch through Azure Arc is now free for Windows Server 2025, with no separate SKU or premium tier. Hotpatch installs security updates in memory without a restart, so planned reboots drop from roughly monthly to about four a year. Also new for Arc: a Configuration Manager connector that brings server inventory into Azure without an agent on every machine (preview), plus auditing against CIS benchmarks (GA) and DISA STIGs (preview).
+Hotpatch applies security fixes to the code in memory while the server keeps running, with no restart. You still restart for a baseline update once a quarter, in January, April, July and October, so planned reboots drop from twelve a year to four. That means fewer maintenance windows, and security fixes go on sooner.
 
-**Watch out:** Windows Server 2025 only, and the quarterly baseline reboots still happen.
+**Watch out:** Windows Server 2025 only, with Secure Boot and virtualisation-based security turned on. Only security fixes are hotpatched, so .NET, driver and other updates still need a restart. Microsoft can also add an unplanned baseline when a fix needs one: 2026 had two extra, in June and September. Azure Update Manager can orchestrate hotpatching, but it's optional.
 
-- [Govern, secure and operate anywhere with Azure Arc](https://techcommunity.microsoft.com/blog/AzureArcBlog/govern-secure-and-operate-anywhere-with-azure-arc/4573259) (Azure Arc blog; section: Onboarding and discovery, for the Configuration Manager connector)
+**Cost:** free for Windows Server 2025 Standard and Datacenter connected to Azure Arc. It used to cost $1.50 per core per month; Microsoft stopped charging in May 2026. All it needs is the Arc onboarding step: no separate SKU, no premium tier.
+
+- [Hotpatch for Windows Server](https://learn.microsoft.com/en-us/windows-server/get-started/hotpatch) (Microsoft Learn, sections: How Hotpatch works; Supported updates)
+- [Windows Server release information and hotpatch calendar](https://learn.microsoft.com/en-us/windows/release-health/windows-server-release-info) (Microsoft Learn)
+- [Enable hotpatch on Azure Arc-enabled servers](https://learn.microsoft.com/en-us/windows-server/get-started/enable-hotpatch-azure-arc-enabled-servers) (Microsoft Learn, section: Prerequisites)
+- [Simplified access to hotpatching enabled by Azure Arc for Windows Server 2025](https://techcommunity.microsoft.com/blog/azurearcblog/simplified-access-to-hotpatching-enabled-by-azure-arc-for-windows-server-2025/4521251) (Azure Arc blog, May 2026)
+- [Govern, secure and operate anywhere with Azure Arc](https://techcommunity.microsoft.com/blog/AzureArcBlog/govern-secure-and-operate-anywhere-with-azure-arc/4573259) (Azure Arc blog, section: Secure and remediate)
 
 ### 1. Windows Server 2028 (public preview)
 
-The next Windows Server is in public preview through the Windows Server Insider Program. It brings hardened Server Core defaults on new installs, PowerShell 7 alongside Windows PowerShell 5.1, Entra ID join from Settings, Trusted Launch for Gen 2 Hyper-V VMs, NVMe over Fabrics and booting from ReFS. Post-quantum cryptography and automated certificate management are on the list too. Handy timing: the NCSC wants organisations to finish post-quantum discovery and build an initial migration plan by 2028.
+The next Windows Server is in public preview through the Windows Server Insider programme, build 29706. The preview expires in October 2027 and isn't for production.
 
-**Watch out:** it's a preview. Trusted Launch VMs can't yet move between servers or use failover clusters or Hyper-V Replica, NVMe over Fabrics is command line only with no multipathing, and the hybrid AI features are early access only.
+**What's new:** security by default. Install Server Core and hundreds of security settings are on from first boot, lined up with the CIS and DISA STIG benchmarks: SMB signing, the firewall on in every profile, modern TLS ciphers only, and admins approving elevation. Alongside that: PowerShell 7 in the box, Trusted Launch for Hyper-V Gen 2 VMs, and native NVMe storage on by default. The What's new page has the full list.
+
+**What's going away:** Microsoft lists twelve removals, and the list can still change: WINS, DirectAccess, the PPTP and L2TP VPN protocols, SMBv1, VBScript, the WMIC command-line tool, the AT command, the built-in .NET Framework 3.5, the WSUS role, MultiPoint Services, Shielded VMs and legacy BIOS (a 2028 VM on Hyper-V must be generation 2). WSUS on your current servers can still patch 2028, and Microsoft hasn't named a replacement yet. WDS, BranchCache and Windows PowerShell 5.1 are deprecated: still there, no new work. Your existing servers keep what they have.
+
+**Watch out:** the hardened defaults apply to new installs, and Microsoft warns that older protocols, legacy authentication and some management tools and scripts may not work. Build one in the lab and run your apps, agents, installers and scripts against it before you roll it out. Include your 32-bit apps: on Server Core, WoW64, the layer that runs them, has been an optional feature since Windows Server 2008 R2.
+
+**Cost:** not announced: no pricing, licensing or release date yet. And there's no rush: Windows Server 2025 is supported until November 2034.
 
 - [What's new in Windows Server 2028 Preview](https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2028) (Microsoft Learn)
+- [Features removed or no longer developed in Windows Server](https://learn.microsoft.com/en-us/windows-server/get-started/removed-deprecated-features-windows-server) (Microsoft Learn, tab: Windows Server 2028 (Preview))
+- [Announcing hardened Server Core for Windows Server Insiders](https://techcommunity.microsoft.com/blog/windowsservernewsandbestpractices/announcing-hardened-server-core-for-windows-server-insiders/4574239) (Windows Server blog)
 - [Windows Server 2028: A trusted foundation for an evolving enterprise](https://techcommunity.microsoft.com/blog/windowsservernewsandbestpractices/windows-server-2028-a-trusted-foundation-for-an-evolving-enterprise/4574112) (Windows Server blog)
-- [Timelines for migration to post-quantum cryptography](https://www.ncsc.gov.uk/guidance/pqc-migration-timelines) (NCSC)
+- [Announcing Windows Server vNext Preview Build 29706](https://techcommunity.microsoft.com/discussions/windowsserverinsiders/announcing-windows-server-vnext-preview-build-29706/4574165) (Windows Server Insiders, sections: Available Downloads; Terms of Use)
+- [Windows Server 2025 lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/windows-server-2025) (Microsoft Learn)
+- [WoW64 is now an optional feature for Server Core](https://learn.microsoft.com/windows/win32/win7appqual/wow64-is-now-an-optional-feature-for-server-core) (Microsoft Learn)
 
 ## The spares box
 
-These didn't make the ten, but they're worth a look.
+These didn't make the ten, but they're worth a look. P on the slide means preview.
 
 ### Compute
 
 - [VM adaptive placement](https://techcommunity.microsoft.com/blog/AzureCompute/announcing-public-preview-of-vm-adaptive-placement/4572196): preview
-- [Spot Plus VMs](https://techcommunity.microsoft.com/blog/AzureCompute/public-preview-azure-compute--spot-plus/4573059): preview, with a best-effort hour of runtime and up to two minutes' eviction notice
-- [Azure Compute Gallery soft delete](https://techcommunity.microsoft.com/blog/AzureCompute/soft-delete-in-azure-compute-gallery-is-now-generally-available/4568500): GA, including UK South and UK West
+- [Spot Plus VMs](https://techcommunity.microsoft.com/blog/AzureCompute/public-preview-azure-compute--spot-plus/4573059): preview, with a best-effort hour of runtime and up to two minutes' warning before eviction
+- [Azure Compute Gallery soft delete](https://techcommunity.microsoft.com/blog/AzureCompute/soft-delete-in-azure-compute-gallery-is-now-generally-available/4568500): GA, including UK South and UK West, so a bad delete doesn't take your golden images with it
 - Compute Fleet (GA), Ebsv6 VMs (GA) and AMD v8 VMs (preview): see the [Azure Compute round-up](https://techcommunity.microsoft.com/blog/azurecompute/ignite-2026-the-next-era-of-enterprise-ai-starts-with-the-infrastructure-beneath/4574943)
 
 ### Storage and backup
@@ -129,25 +191,32 @@ These didn't make the ten, but they're worth a look.
 
 ### Hybrid and Arc
 
-- WinRE for Arc (preview), Machine Inventory (preview), VM Applications for Arc (preview), the Arc GCP connector (GA) and automatic Arc agent upgrades (GA): see [Govern, secure and operate anywhere with Azure Arc](https://techcommunity.microsoft.com/blog/AzureArcBlog/govern-secure-and-operate-anywhere-with-azure-arc/4573259)
+All from [Govern, secure and operate anywhere with Azure Arc](https://techcommunity.microsoft.com/blog/AzureArcBlog/govern-secure-and-operate-anywhere-with-azure-arc/4573259) (Azure Arc blog):
+
+- **WinRE for Arc (preview):** one Azure Policy switches on the Windows Recovery Environment and Quick Machine Recovery across your Windows Server 2025 Arc-enabled servers, so a server that won't boot can try to repair itself. A Windows Recovery tab in the portal shows which servers are protected or recovering. Recovery is best effort.
+- **Configuration Manager (MECM) connector (preview):** brings your Configuration Manager server inventory into Azure without installing an agent on every machine, then you extend Arc only where you need it.
+- **Audits:** CIS benchmark audit for Windows Server 2022 and 2025 (GA) and DISA STIG audit (preview), on Azure and through Arc.
+- Machine Inventory (preview), VM Applications for Arc (preview), the Arc GCP connector (GA) and automatic Arc agent upgrades (GA).
 
 ### Network and security
 
+- **[Adaptive Virtual Patching](https://learn.microsoft.com/en-us/azure/adaptive-virtual-patching/overview) (preview):** when a vulnerability goes public, it puts temporary protection on the affected VMs until you can patch. You approve each mitigation or let it apply them automatically, and it doesn't replace patching. Azure Linux and Ubuntu VMs only for now, no UK regions yet, test environments only during the preview, and you pay half price while it's in preview. See also the [launch blog](https://techcommunity.microsoft.com/blog/AzureNetworkingBlog/the-patch-window-is-closing-put-time-back-on-the-defender%E2%80%99s-side-/4573401).
 - [DDoS Protection for NAT Gateway StandardV2 IPs](https://techcommunity.microsoft.com/blog/azurenetworksecurityblog/ddos-support-for-natgwv2-ip---public-preview/4573913): preview
 - [DDoS Protection peacetime telemetry](https://techcommunity.microsoft.com/blog/azurenetworkingblog/announcing-public-preview-of-azure-ddos-protection-peacetime-telemetry/4574781): preview
-- [Adaptive Virtual Patching](https://techcommunity.microsoft.com/blog/AzureNetworkingBlog/the-patch-window-is-closing-put-time-back-on-the-defender%E2%80%99s-side-/4573401): preview, Azure Linux and Ubuntu VMs only (see also the [Microsoft Learn overview](https://learn.microsoft.com/en-us/azure/adaptive-virtual-patching/overview))
 - [Multicloud Interconnect and ExpressRoute Last Mile](https://techcommunity.microsoft.com/blog/AzureNetworkingBlog/connecting-clouds-and-the-last-mile-with-azure/4573283): a mix of GA and preview; Last Mile is preview and US only
 
 ### Operations
 
-- [Advancing agentic operations on Azure](https://techcommunity.microsoft.com/blog/azureinfrastructureblog/advancing-agentic-operations-on-azure-at-ignite-2026/4573831): Azure Copilot deployment agent (GA), ARM MCP server (preview) and SRE Agent controls (preview)
+- **[ARM MCP server](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-resource-manager-mcp-overview) (preview):** MCP, the Model Context Protocol, is a standard way for AI agents to connect to tools. The Azure Resource Manager MCP server lets agents query and change your Azure resources, Arc-enabled servers included. They work with the signed-in user's permissions, and Azure Policy evaluates every request. Review what the agent proposes before you approve a change.
+- **SRE Agent controls (preview):** Azure SRE Agent, Azure's agent for investigating incidents, gets new controls for running it in production: its own Entra Agent ID, customer-managed keys and integration with Agent 365. SRE Agent itself is GA and [billed in Azure Agent Units](https://learn.microsoft.com/en-us/azure/sre-agent/pricing-billing).
+- Azure Copilot deployment agent (GA): ARM MCP server, SRE Agent and the deployment agent are all in [Advancing agentic operations on Azure](https://techcommunity.microsoft.com/blog/azureinfrastructureblog/advancing-agentic-operations-on-azure-at-ignite-2026/4573831)
 - Azure Monitor pipeline: preview, see [What's new in Azure Monitor](https://techcommunity.microsoft.com/blog/AzureObservabilityBlog/whats-new-in-azure-monitor-at-ignite-2026/4573974) and [Azure Monitor pipeline as a managed OpenTelemetry collector](https://techcommunity.microsoft.com/blog/AzureObservabilityBlog/looking-for-a-managed-opentelemetry-collector-azure-monitor-pipeline-now-does-th/4576014)
 - [Kubernetes Center](https://techcommunity.microsoft.com/blog/AzureInfrastructureBlog/introducing-new-experiences-in-kubernetes-center-at-microsoft-ignite-2026/4569688): preview
 
 ### Migration and more
 
 - [Cost help in Azure Copilot](https://techcommunity.microsoft.com/blog/FinOpsBlog/your-azure-costs-in-context-what%E2%80%99s-new-in-cost-analysis-and-azure-copilot/4568824): new, status not stated
-- [Production Touch Ledger](https://learn.microsoft.com/en-us/azure/azure-sovereign-clouds/public/production-touch-ledger): EU and EFTA regions only, so not UK regions yet
+- [Production Touch Ledger](https://learn.microsoft.com/en-us/azure/azure-sovereign-clouds/public/production-touch-ledger): keeps a tamper-evident record of remote access by Microsoft engineers to in-scope production systems. EU and EFTA regions only, so not UK regions yet
 - VMware Cloud Foundation 9.1 on Azure VMware Solution: see [Azure VMware Solution platform updates](https://learn.microsoft.com/en-us/azure/azure-vmware/azure-vmware-solution-platform-updates)
 - [Azure Artifact Validation](https://techcommunity.microsoft.com/blog/AzureCompute/public-preview-azure-artifact-validation-%E2%80%93-self-serve-validation-for-vm-images/4573178): preview
 - Maia 300 AI accelerator: news, see the [Azure Compute round-up](https://techcommunity.microsoft.com/blog/azurecompute/ignite-2026-the-next-era-of-enterprise-ai-starts-with-the-infrastructure-beneath/4574943)
